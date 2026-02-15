@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="description" content="薬局・ドラッグストア向け接客メモアプリ">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>💊 接客メモ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET & BASE ===== */
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg1: #0f172a;
+      --bg2: #1e293b;
+      --bg-card: #1e293b;
+      --bg-card-h: #263348;
+      --bg-input: #0f172a;
+      --border: #334155;
+      --border-f: #60a5fa;
+      --txt1: #f1f5f9;
+      --txt2: #94a3b8;
+      --txt3: #64748b;
+      --accent: #3b82f6;
+      --accent-h: #2563eb;
+      --glow: rgba(59, 130, 246, 0.3);
+      --ok: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --g1: #3b82f6;
+      --g2: #8b5cf6;
+      --r-sm: 8px;
+      --r-md: 12px;
+      --r-lg: 16px;
+      --r-full: 9999px;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', -apple-system, 'Helvetica Neue', sans-serif;
+      background: var(--bg1);
+      color: var(--txt1);
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(135deg, var(--g1), var(--g2));
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 16px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .header-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .btn-add {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: var(--r-full);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-add:active {
+      transform: scale(0.95);
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    /* ===== FILTER BAR ===== */
+    .filter-bar {
+      position: sticky;
+      top: 56px;
+      z-index: 90;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--txt3);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 14px 12px 44px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      color: var(--txt1);
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--border-f);
+      box-shadow: 0 0 0 3px var(--glow);
+    }
+
+    .filter-selects {
+      display: flex;
+      gap: 8px;
+    }
+
+    .filter-select {
+      flex: 1;
+      padding: 10px 28px 10px 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      color: var(--txt1);
+      font-size: 0.88rem;
+      font-family: inherit;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--border-f);
+    }
+
+    /* ===== MEMO COUNT ===== */
+    .memo-count {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 10px 16px 0;
+      font-size: 0.88rem;
+      color: var(--txt3);
+    }
+
+    /* ===== MEMO LIST ===== */
+    .memo-list {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 8px 12px 120px;
+    }
+
+    /* Group Header */
+    .group-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 24px 4px 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .group-header::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+    }
+
+    .group-count {
+      font-weight: 400;
+      font-size: 0.82rem;
+      color: var(--txt3);
+    }
+
+    /* ===== MEMO CARD ===== */
+    .memo-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      margin-bottom: 10px;
+      overflow: hidden;
+      transition: all 0.2s;
+      animation: fadeUp 0.3s ease forwards;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .memo-card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .memo-date {
+      font-size: 0.9rem;
+      color: var(--txt3);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .memo-badge {
+      display: inline-flex;
+      padding: 3px 10px;
+      border-radius: var(--r-full);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .badge-male {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+    }
+
+    .badge-female {
+      background: rgba(244, 114, 182, 0.15);
+      color: #f472b6;
+    }
+
+    .badge-other {
+      background: rgba(168, 162, 158, 0.15);
+      color: #a8a29e;
+    }
+
+    .memo-age {
+      font-size: 0.9rem;
+      color: var(--txt2);
+    }
+
+    .memo-symptom-tag {
+      margin-left: auto;
+      padding: 4px 12px;
+      background: rgba(139, 92, 246, 0.15);
+      color: #a78bfa;
+      border-radius: var(--r-full);
+      font-size: 0.82rem;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 140px;
+    }
+
+    .memo-expand-icon {
+      color: var(--txt3);
+      transition: transform 0.3s;
+      flex-shrink: 0;
+    }
+
+    .memo-card.expanded .memo-expand-icon {
+      transform: rotate(180deg);
+    }
+
+    .memo-summary {
+      display: flex;
+      gap: 14px;
+      padding: 0 16px 12px;
+      font-size: 0.9rem;
+      color: var(--txt2);
+      flex-wrap: wrap;
+    }
+
+    .memo-summary-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .memo-summary-item .label {
+      color: var(--txt3);
+    }
+
+    /* Card Detail */
+    .memo-detail {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+
+    .memo-card.expanded .memo-detail {
+      max-height: 1500px;
+    }
+
+    .memo-detail-inner {
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .detail-row {
+      display: flex;
+      flex-direction: column;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+      font-size: 0.95rem;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-label {
+      color: var(--txt3);
+      font-weight: 600;
+      font-size: 0.82rem;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .detail-value {
+      color: var(--txt1);
+      word-break: break-word;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    .detail-value a {
+      color: var(--accent);
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .product-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 14px;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: var(--r-sm);
+      color: var(--accent);
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: all 0.2s;
+      margin-top: 6px;
+    }
+
+    .memo-actions {
+      display: flex;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-edit,
+    .btn-delete {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px;
+      border-radius: var(--r-sm);
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn-edit {
+      background: rgba(59, 130, 246, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 20px;
+      text-align: center;
+    }
+
+    .empty-icon {
+      font-size: 4rem;
+      margin-bottom: 16px;
+      opacity: 0.6;
+    }
+
+    .empty-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--txt2);
+      margin-bottom: 8px;
+    }
+
+    .empty-sub {
+      font-size: 0.95rem;
+      color: var(--txt3);
+      line-height: 1.7;
+    }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 600px;
+      max-height: 92dvh;
+      background: var(--bg2);
+      border-radius: var(--r-lg) var(--r-lg) 0 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      transform: translateY(100%);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 -4px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-overlay.active .modal {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: var(--bg2);
+      z-index: 1;
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--txt3);
+      cursor: pointer;
+      padding: 8px;
+      border-radius: var(--r-sm);
+    }
+
+    /* ===== FORM ===== */
+    .memo-form {
+      padding: 20px 20px 40px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .flex-1 {
+      flex: 1;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--txt2);
+      margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      color: var(--txt1);
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--border-f);
+      box-shadow: 0 0 0 3px var(--glow);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 50px;
+      line-height: 1.6;
+    }
+
+    .form-group select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      padding-top: 10px;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      padding: 14px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--txt2);
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      flex: 2;
+      padding: 14px;
+      border-radius: var(--r-sm);
+      border: none;
+      background: linear-gradient(135deg, var(--g1), var(--g2));
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 2px 8px var(--glow);
+    }
+
+    /* ===== DELETE MODAL ===== */
+    .delete-modal {
+      text-align: center;
+      padding: 36px 24px;
+      border-radius: var(--r-lg);
+      max-width: 360px;
+      margin: auto;
+      transform: scale(0.9);
+      transition: transform 0.25s;
+    }
+
+    .modal-overlay.active .delete-modal {
+      transform: scale(1);
+    }
+
+    .delete-icon {
+      font-size: 3rem;
+      margin-bottom: 14px;
+    }
+
+    .delete-text {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .delete-sub {
+      font-size: 0.9rem;
+      color: var(--txt3);
+      margin-bottom: 22px;
+    }
+
+    .btn-delete-confirm {
+      flex: 2;
+      padding: 14px;
+      border-radius: var(--r-sm);
+      border: none;
+      background: var(--danger);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--txt1);
+      padding: 14px 28px;
+      border-radius: var(--r-full);
+      font-size: 0.95rem;
+      font-weight: 500;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      z-index: 300;
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    /* ===== TABLET+ ===== */
+    @media (min-width: 600px) {
+      .modal {
+        border-radius: var(--r-lg);
+        max-height: 85dvh;
+        margin: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <h1 class="header-title">💊 接客メモ</h1>
+      <button id="btn-add" class="btn-add" aria-label="新規メモ追加">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        <span>追加</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- FILTER BAR -->
+  <section class="filter-bar">
+    <div class="search-wrap">
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round">
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      <input type="text" id="search-input" class="search-input" placeholder="キーワード検索...">
+    </div>
+    <div class="filter-selects">
+      <select id="filter-symptom" class="filter-select">
+        <option value="">症状で絞る</option>
+      </select>
+      <select id="filter-product" class="filter-select">
+        <option value="">商品で絞る</option>
+      </select>
+      <select id="sort-by" class="filter-select">
+        <option value="date-desc">新しい順</option>
+        <option value="date-asc">古い順</option>
+        <option value="symptom">症状別</option>
+        <option value="product">商品別</option>
+      </select>
+    </div>
+  </section>
+
+  <div class="memo-count" id="memo-count"></div>
+
+  <!-- MEMO LIST -->
+  <main class="memo-list" id="memo-list">
+    <div class="empty-state" id="empty-state">
+      <div class="empty-icon">📋</div>
+      <p class="empty-text">メモがまだありません</p>
+      <p class="empty-sub">右上の「＋追加」ボタンから<br>接客記録を追加しましょう</p>
+    </div>
+  </main>
+
+  <!-- FORM MODAL -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">新規メモ</h2>
+        <button class="modal-close" id="modal-close" aria-label="閉じる">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <form id="memo-form" class="memo-form" autocomplete="off">
+        <input type="hidden" id="memo-id">
+        <div class="form-group">
+          <label for="memo-date">📅 日付</label>
+          <input type="date" id="memo-date" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="memo-gender">👤 性別</label>
+            <select id="memo-gender" required>
+              <option value="">選択</option>
+              <option value="男性">男性</option>
+              <option value="女性">女性</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+          <div class="form-group flex-1">
+            <label for="memo-age">🎂 年齢</label>
+            <select id="memo-age" required>
+              <option value="">選択</option>
+              <option value="10代以下">10代以下</option>
+              <option value="10代">10代</option>
+              <option value="20代">20代</option>
+              <option value="30代">30代</option>
+              <option value="40代">40代</option>
+              <option value="50代">50代</option>
+              <option value="60代">60代</option>
+              <option value="70代">70代</option>
+              <option value="80代以上">80代以上</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="memo-conditions">🏥 持病</label>
+          <input type="text" id="memo-conditions" placeholder="例: 高血圧、糖尿病（なしの場合は空欄）">
+        </div>
+        <div class="form-group">
+          <label for="memo-symptoms">🩺 症状</label>
+          <input type="text" id="memo-symptoms" placeholder="例: 便秘、充血・疲れ目" required>
+        </div>
+        <div class="form-group">
+          <label for="memo-environment">🌍 環境</label>
+          <textarea id="memo-environment" rows="2" placeholder="例: 会社員(PC作業メイン)、水分補給が少ない"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="memo-content">📝 接客内容</label>
+          <textarea id="memo-content" rows="4" placeholder="相談内容、ヒアリング結果、提案理由など" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="memo-product">💊 提案商品</label>
+          <input type="text" id="memo-product" placeholder="例: マグネシウム錠" required>
+        </div>
+        <div class="form-group">
+          <label for="memo-product-url">🔗 商品URL（添付文書等）</label>
+          <input type="url" id="memo-product-url" placeholder="https://...">
+        </div>
+        <div class="form-group">
+          <label for="memo-revisit">🔄 再来店</label>
+          <textarea id="memo-revisit" rows="2" placeholder="再来店時のメモ（任意）"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" id="btn-cancel">キャンセル</button>
+          <button type="submit" class="btn-save">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRM -->
+  <div class="modal-overlay" id="delete-overlay">
+    <div class="modal delete-modal">
+      <div class="delete-icon">⚠️</div>
+      <p class="delete-text">このメモを削除しますか？</p>
+      <p class="delete-sub">この操作は取り消せません。</p>
+      <div class="form-actions">
+        <button class="btn-cancel" id="delete-cancel">キャンセル</button>
+        <button class="btn-delete-confirm" id="delete-confirm">削除する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ===== IndexedDB Setup =====
+    const DB_NAME = 'SekkyakuMemoDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'memos';
+    let db;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_NAME)) {
+            const store = database.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+            store.createIndex('date', 'date', { unique: false });
+            store.createIndex('symptoms', 'symptoms', { unique: false });
+            store.createIndex('product', 'product', { unique: false });
+          }
+        };
+        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    // ===== CRUD =====
+    function addMemo(memo) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        memo.createdAt = Date.now();
+        const req = store.add(memo);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function updateMemo(memo) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        memo.updatedAt = Date.now();
+        const req = store.put(memo);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function deleteMemo(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function getAllMemos() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // ===== DOM =====
+    const $list = document.getElementById('memo-list');
+    const $emptyState = document.getElementById('empty-state');
+    const $memoCount = document.getElementById('memo-count');
+    const $searchInput = document.getElementById('search-input');
+    const $filterSymptom = document.getElementById('filter-symptom');
+    const $filterProduct = document.getElementById('filter-product');
+    const $sortBy = document.getElementById('sort-by');
+    const $btnAdd = document.getElementById('btn-add');
+    const $modalOverlay = document.getElementById('modal-overlay');
+    const $modalTitle = document.getElementById('modal-title');
+    const $modalClose = document.getElementById('modal-close');
+    const $form = document.getElementById('memo-form');
+    const $btnCancel = document.getElementById('btn-cancel');
+    const $deleteOverlay = document.getElementById('delete-overlay');
+    const $deleteConfirm = document.getElementById('delete-confirm');
+    const $deleteCancel = document.getElementById('delete-cancel');
+    const $toast = document.getElementById('toast');
+
+    const $id = document.getElementById('memo-id');
+    const $date = document.getElementById('memo-date');
+    const $gender = document.getElementById('memo-gender');
+    const $age = document.getElementById('memo-age');
+    const $conditions = document.getElementById('memo-conditions');
+    const $symptoms = document.getElementById('memo-symptoms');
+    const $environment = document.getElementById('memo-environment');
+    const $content = document.getElementById('memo-content');
+    const $product = document.getElementById('memo-product');
+    const $productUrl = document.getElementById('memo-product-url');
+    const $revisit = document.getElementById('memo-revisit');
+
+    let allMemos = [];
+    let deleteTargetId = null;
+
+    function showToast(msg) {
+      $toast.textContent = msg;
+      $toast.classList.add('show');
+      setTimeout(() => $toast.classList.remove('show'), 2200);
+    }
+
+    function openModal(editMemo = null) {
+      $form.reset();
+      $id.value = '';
+      if (editMemo) {
+        $modalTitle.textContent = 'メモを編集';
+        $id.value = editMemo.id;
+        $date.value = editMemo.date;
+        $gender.value = editMemo.gender;
+        $age.value = editMemo.age;
+        $conditions.value = editMemo.conditions || '';
+        $symptoms.value = editMemo.symptoms;
+        $environment.value = editMemo.environment || '';
+        $content.value = editMemo.content;
+        $product.value = editMemo.product;
+        $productUrl.value = editMemo.productUrl || '';
+        $revisit.value = editMemo.revisit || '';
+      } else {
+        $modalTitle.textContent = '新規メモ';
+        $date.value = new Date().toISOString().split('T')[0];
+      }
+      $modalOverlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      $modalOverlay.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function openDeleteConfirm(id) {
+      deleteTargetId = id;
+      $deleteOverlay.classList.add('active');
+    }
+
+    function closeDeleteConfirm() {
+      deleteTargetId = null;
+      $deleteOverlay.classList.remove('active');
+    }
+
+    function formatDateFull(dateStr) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate();
+    }
+
+    function genderBadgeClass(g) {
+      if (g === '男性') return 'badge-male';
+      if (g === '女性') return 'badge-female';
+      return 'badge-other';
+    }
+
+    function esc(str) {
+      if (!str) return '';
+      const d = document.createElement('div');
+      d.textContent = str;
+      return d.innerHTML;
+    }
+
+    function renderMemos() {
+      let memos = [...allMemos];
+      const q = $searchInput.value.trim().toLowerCase();
+      const fs = $filterSymptom.value;
+      const fp = $filterProduct.value;
+      const sortBy = $sortBy.value;
+
+      if (q) {
+        memos = memos.filter(m =>
+          (m.symptoms || '').toLowerCase().includes(q) ||
+          (m.product || '').toLowerCase().includes(q) ||
+          (m.content || '').toLowerCase().includes(q) ||
+          (m.conditions || '').toLowerCase().includes(q) ||
+          (m.environment || '').toLowerCase().includes(q) ||
+          (m.revisit || '').toLowerCase().includes(q)
+        );
+      }
+      if (fs) memos = memos.filter(m => (m.symptoms || '') === fs);
+      if (fp) memos = memos.filter(m => (m.product || '') === fp);
+
+      if (sortBy === 'date-desc') memos.sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.createdAt - a.createdAt);
+      else if (sortBy === 'date-asc') memos.sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.createdAt - b.createdAt);
+      else if (sortBy === 'symptom') memos.sort((a, b) => (a.symptoms || '').localeCompare(b.symptoms || ''));
+      else if (sortBy === 'product') memos.sort((a, b) => (a.product || '').localeCompare(b.product || ''));
+
+      $memoCount.textContent = memos.length > 0 ? memos.length + ' 件のメモ' : '';
+
+      if (memos.length === 0) {
+        $list.innerHTML = '';
+        $list.appendChild($emptyState);
+        $emptyState.style.display = 'flex';
+        if (allMemos.length > 0) {
+          $emptyState.querySelector('.empty-text').textContent = '該当するメモがありません';
+          $emptyState.querySelector('.empty-sub').textContent = 'フィルタ条件を変更してみてください';
+        } else {
+          $emptyState.querySelector('.empty-text').textContent = 'メモがまだありません';
+          $emptyState.querySelector('.empty-sub').innerHTML = '右上の「＋追加」ボタンから<br>接客記録を追加しましょう';
+        }
+        return;
+      }
+
+      $emptyState.style.display = 'none';
+      const isGrouped = sortBy === 'symptom' || sortBy === 'product';
+      let html = '';
+
+      if (isGrouped) {
+        const gk = sortBy === 'symptom' ? 'symptoms' : 'product';
+        const groups = {};
+        memos.forEach(m => { const k = m[gk] || '（未設定）'; if (!groups[k]) groups[k] = []; groups[k].push(m); });
+        for (const [name, gm] of Object.entries(groups)) {
+          html += '<div class="group-header">' + esc(name) + ' <span class="group-count">(' + gm.length + '件)</span></div>';
+          gm.forEach(m => { html += renderCard(m); });
+        }
+      } else {
+        memos.forEach(m => { html += renderCard(m); });
+      }
+
+      $list.innerHTML = html;
+
+      $list.querySelectorAll('.memo-card').forEach(card => {
+        const id = parseInt(card.dataset.id);
+        card.querySelector('.memo-card-header').addEventListener('click', () => card.classList.toggle('expanded'));
+        card.querySelector('.btn-edit')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const memo = allMemos.find(m => m.id === id);
+          if (memo) openModal(memo);
+        });
+        card.querySelector('.btn-delete')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openDeleteConfirm(id);
+        });
+      });
+    }
+
+    function renderCard(m) {
+      const urlHtml = m.productUrl
+        ? '<a href="' + esc(m.productUrl) + '" target="_blank" rel="noopener noreferrer" class="product-link">📄 添付文書を見る ↗</a>'
+        : '';
+      return '<article class="memo-card" data-id="' + m.id + '">' +
+        '<div class="memo-card-header">' +
+        '<span class="memo-date">' + formatDateFull(m.date) + '</span>' +
+        '<span class="memo-badge ' + genderBadgeClass(m.gender) + '">' + esc(m.gender) + '</span>' +
+        '<span class="memo-age">' + esc(m.age) + '</span>' +
+        '<span class="memo-symptom-tag">' + esc(m.symptoms) + '</span>' +
+        '<svg class="memo-expand-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>' +
+        '</div>' +
+        '<div class="memo-summary">' +
+        '<span class="memo-summary-item"><span class="label">商品:</span> ' + esc(m.product) + '</span>' +
+        (m.conditions ? '<span class="memo-summary-item"><span class="label">持病:</span> ' + esc(m.conditions) + '</span>' : '') +
+        '</div>' +
+        '<div class="memo-detail">' +
+        '<div class="memo-detail-inner">' +
+        (m.conditions ? '<div class="detail-row"><span class="detail-label">🏥 持病</span><span class="detail-value">' + esc(m.conditions) + '</span></div>' : '') +
+        '<div class="detail-row"><span class="detail-label">🩺 症状</span><span class="detail-value">' + esc(m.symptoms) + '</span></div>' +
+        (m.environment ? '<div class="detail-row"><span class="detail-label">🌍 環境</span><span class="detail-value">' + esc(m.environment) + '</span></div>' : '') +
+        '<div class="detail-row"><span class="detail-label">📝 接客内容</span><span class="detail-value">' + esc(m.content) + '</span></div>' +
+        '<div class="detail-row"><span class="detail-label">💊 商品</span><span class="detail-value">' + esc(m.product) + (urlHtml ? '<br>' + urlHtml : '') + '</span></div>' +
+        (m.revisit ? '<div class="detail-row"><span class="detail-label">🔄 再来店</span><span class="detail-value">' + esc(m.revisit) + '</span></div>' : '') +
+        '</div>' +
+        '<div class="memo-actions">' +
+        '<button class="btn-edit" type="button">✏️ 編集</button>' +
+        '<button class="btn-delete" type="button">🗑 削除</button>' +
+        '</div>' +
+        '</div>' +
+        '</article>';
+    }
+
+    function updateFilterOptions() {
+      const symptoms = new Set(), products = new Set();
+      allMemos.forEach(m => { if (m.symptoms) symptoms.add(m.symptoms); if (m.product) products.add(m.product); });
+      const cs = $filterSymptom.value, cp = $filterProduct.value;
+      $filterSymptom.innerHTML = '<option value="">症状で絞る</option>';
+      [...symptoms].sort().forEach(s => { $filterSymptom.innerHTML += '<option value="' + esc(s) + '">' + esc(s) + '</option>'; });
+      $filterSymptom.value = cs;
+      $filterProduct.innerHTML = '<option value="">商品で絞る</option>';
+      [...products].sort().forEach(p => { $filterProduct.innerHTML += '<option value="' + esc(p) + '">' + esc(p) + '</option>'; });
+      $filterProduct.value = cp;
+    }
+
+    async function loadAndRender() {
+      allMemos = await getAllMemos();
+      updateFilterOptions();
+      renderMemos();
+    }
+
+    // ===== Events =====
+    $btnAdd.addEventListener('click', () => openModal());
+    $modalClose.addEventListener('click', closeModal);
+    $btnCancel.addEventListener('click', closeModal);
+    $modalOverlay.addEventListener('click', (e) => { if (e.target === $modalOverlay) closeModal(); });
+
+    $form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const memo = {
+        date: $date.value, gender: $gender.value, age: $age.value,
+        conditions: $conditions.value.trim(), symptoms: $symptoms.value.trim(),
+        environment: $environment.value.trim(), content: $content.value.trim(),
+        product: $product.value.trim(), productUrl: $productUrl.value.trim(),
+        revisit: $revisit.value.trim(),
+      };
+      try {
+        if ($id.value) {
+          memo.id = parseInt($id.value);
+          const existing = allMemos.find(m => m.id === memo.id);
+          if (existing) memo.createdAt = existing.createdAt;
+          await updateMemo(memo);
+          showToast('✅ メモを更新しました');
+        } else {
+          await addMemo(memo);
+          showToast('✅ メモを保存しました');
+        }
+        closeModal();
+        await loadAndRender();
+      } catch (err) { console.error(err); showToast('❌ エラーが発生しました'); }
+    });
+
+    $deleteConfirm.addEventListener('click', async () => {
+      if (deleteTargetId !== null) {
+        try {
+          await deleteMemo(deleteTargetId);
+          showToast('🗑 メモを削除しました');
+          closeDeleteConfirm();
+          await loadAndRender();
+        } catch (err) { console.error(err); showToast('❌ 削除に失敗しました'); }
+      }
+    });
+    $deleteCancel.addEventListener('click', closeDeleteConfirm);
+    $deleteOverlay.addEventListener('click', (e) => { if (e.target === $deleteOverlay) closeDeleteConfirm(); });
+
+    $searchInput.addEventListener('input', renderMemos);
+    $filterSymptom.addEventListener('change', renderMemos);
+    $filterProduct.addEventListener('change', renderMemos);
+    $sortBy.addEventListener('change', renderMemos);
+
+    // ===== Init =====
+    (async () => {
+      try { await openDB(); await loadAndRender(); }
+      catch (err) { console.error('DB Init Error:', err); showToast('❌ データベースの初期化に失敗しました'); }
+    })();
+  </script>
+</body>
+
+</html>
